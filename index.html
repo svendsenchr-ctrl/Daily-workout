@@ -140,6 +140,34 @@
   .overview-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
   .overview-item{font-size:0.75rem;color:var(--muted);line-height:1.4;}
   .overview-item span{color:var(--text);font-weight:500;}
+
+  /* TIMER */
+  .timer-bar{
+    position:fixed;bottom:0;left:0;right:0;
+    background:#111;border-top:1px solid var(--border);
+    padding:10px 16px 20px;
+    display:flex;align-items:center;gap:12px;
+    z-index:100;
+    transform:translateY(100%);
+    transition:transform 0.3s ease;
+  }
+  .timer-bar.visible{transform:translateY(0);}
+  .timer-label{font-family:'Barlow Condensed',sans-serif;font-size:0.7rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .timer-display{font-family:'Barlow Condensed',sans-serif;font-size:2rem;font-weight:900;letter-spacing:0.04em;min-width:72px;text-align:center;color:var(--accent);transition:color 0.3s;}
+  .timer-display.warning{color:var(--accent2);}
+  .timer-display.done{color:var(--green);}
+  .timer-track{position:absolute;top:0;left:0;right:0;height:2px;background:var(--border);}
+  .timer-fill{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));transition:width 0.5s linear;width:0%;}
+  .timer-btns{display:flex;gap:6px;}
+  .timer-btn{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--border);background:var(--surface);color:var(--text);font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.15s;flex-shrink:0;}
+  .timer-btn:hover{border-color:var(--accent);color:var(--accent);}
+  .timer-btn.close-btn{color:var(--muted);font-size:0.8rem;}
+  .timer-btn.close-btn:hover{border-color:var(--accent2);color:var(--accent2);}
+
+  /* timer trigger button on exercise cards */
+  .timer-trigger{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--border);background:transparent;color:var(--muted);font-size:0.75rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s;flex-shrink:0;}
+  .timer-trigger:hover,.timer-trigger.active{border-color:var(--accent);color:var(--accent);background:rgba(232,197,71,0.07);}
+  .timer-trigger.stretch-timer:hover,.timer-trigger.stretch-timer.active{border-color:var(--blue);color:var(--blue);background:rgba(91,155,213,0.07);}
 </style>
 </head>
 <body>
@@ -166,6 +194,17 @@
   <div class="tab" data-day="4" onclick="switchDay(4)">Fri</div>
   <div class="tab" data-day="5" onclick="switchDay(5)">Sat</div>
   <div class="tab" data-day="6" onclick="switchDay(6)">Sun</div>
+</div>
+
+<div class="timer-bar" id="timer-bar">
+  <div class="timer-track"><div class="timer-fill" id="timer-fill"></div></div>
+  <div class="timer-label" id="timer-label">Timer</div>
+  <div class="timer-display" id="timer-display">0:00</div>
+  <div class="timer-btns">
+    <button class="timer-btn" id="timer-playpause" onclick="timerPlayPause()">▶</button>
+    <button class="timer-btn" onclick="timerReset()">↺</button>
+    <button class="timer-btn close-btn" onclick="timerClose()">✕</button>
+  </div>
 </div>
 
 <div class="content" id="content"></div>
@@ -795,6 +834,11 @@ function renderDay(d) {
       const isChecked = !!checked[ck];
       const expKey = `ex-${w}-${d}-${ei}`;
       const isOpen = !!openExp[expKey];
+      // detect timed exercises from detail text
+      const timerSecs = parseDuration(exercise.detail.replace(/<[^>]+>/g,''));
+      const timerBtn = timerSecs >= 5
+        ? `<button class="timer-trigger" onclick="startTimer(${timerSecs},'${exercise.name.replace(/'/g,'')}')" title="Start timer">⏱</button>`
+        : '';
       html += `
         <div class="ex-wrap">
           <div class="ex-card ${isChecked?'checked':''}">
@@ -804,6 +848,7 @@ function renderDay(d) {
               <div class="ex-detail">${exercise.detail}</div>
             </div>
             <div class="ex-actions">
+              ${timerBtn}
               <button class="info-btn ${isOpen?'open':''}" onclick="toggleExp('${expKey}')">?</button>
               <div class="check-icon" onclick="toggleEx(${w},${d},0,${ei})">✓</div>
             </div>
@@ -828,6 +873,10 @@ function renderDay(d) {
     (day.stretches||[]).forEach((st,si)=>{
       const expKey = `st-${w}-${d}-${si}`;
       const isOpen = !!openExp[expKey];
+      const timerSecs = parseDuration(st.dur);
+      const timerBtn = timerSecs > 0
+        ? `<button class="timer-trigger stretch-timer" onclick="startTimer(${timerSecs},'${st.name.replace(/'/g,'')}')" title="Start timer">⏱</button>`
+        : '';
       html += `
         <div class="ex-wrap">
           <div class="ex-card stretch-card ${isOpen?'expandable':'no-exp'}">
@@ -837,6 +886,7 @@ function renderDay(d) {
               <div class="ex-detail stretch-dur"><strong>${st.dur}</strong></div>
             </div>
             <div class="ex-actions">
+              ${timerBtn}
               <button class="info-btn stretch-info ${isOpen?'open':''}" onclick="toggleExp('${expKey}')">?</button>
             </div>
           </div>
@@ -858,9 +908,154 @@ function renderDay(d) {
 }
 
 // ─── INIT ─────────────────────────────────────────────────────────────────────
+if (window.speechSynthesis) {
+  window.speechSynthesis.getVoices();
+  window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+}
 document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',i===currentDay));
 renderWeekGrid();
 renderDay(currentDay);
+
+// ─── TIMER ────────────────────────────────────────────────────────────────────
+let timerTotal = 0;
+let timerRemaining = 0;
+let timerInterval = null;
+let timerRunning = false;
+let timerName = '';
+let preStartInterval = null;
+let preStartCount = 0;
+
+function speak(text) {
+  try {
+    const u = new SpeechSynthesisUtterance(text);
+    u.rate = 1.0;
+    u.pitch = 1.0;
+    u.volume = 1.0;
+    const voices = window.speechSynthesis.getVoices();
+    const female = voices.find(v =>
+      /samantha|karen|moira|tessa|fiona|victoria|allison|ava|susan|zoe|kate|amy|emma|lisa/i.test(v.name)
+    ) || null;
+    if (female) u.voice = female;
+    window.speechSynthesis.speak(u);
+  } catch(e) {}
+}
+
+function speakCancel() {
+  try { window.speechSynthesis.cancel(); } catch(e) {}
+}
+
+function parseDuration(text) {
+  const m = text.match(/(\d+)\s*sec/i);
+  return m ? parseInt(m[1]) : 0;
+}
+
+function startTimer(seconds, label) {
+  clearInterval(timerInterval);
+  clearInterval(preStartInterval);
+  speakCancel();
+  timerTotal = seconds;
+  timerRemaining = seconds;
+  timerName = label;
+  timerRunning = false;
+  document.getElementById('timer-label').textContent = label;
+  document.getElementById('timer-display').className = 'timer-display';
+  document.getElementById('timer-fill').style.width = '0%';
+  document.getElementById('timer-playpause').textContent = '⏸';
+  document.getElementById('timer-bar').classList.add('visible');
+  updateTimerDisplay();
+  beginPreStart();
+}
+
+function beginPreStart() {
+  preStartCount = 3;
+  speak(String(preStartCount));
+  document.getElementById('timer-label').textContent = `Get ready… ${preStartCount}`;
+  document.getElementById('timer-playpause').textContent = '⏸';
+  preStartInterval = setInterval(() => {
+    preStartCount--;
+    if (preStartCount > 0) {
+      speak(String(preStartCount));
+      document.getElementById('timer-label').textContent = `Get ready… ${preStartCount}`;
+    } else {
+      clearInterval(preStartInterval);
+      speak('Go');
+      document.getElementById('timer-label').textContent = timerName;
+      timerRunning = true;
+      timerInterval = setInterval(tickTimer, 1000);
+    }
+  }, 1300);
+}
+
+function tickTimer() {
+  timerRemaining--;
+  updateTimerDisplay();
+  if (timerRemaining > 0 && timerRemaining <= 3) {
+    speak(String(timerRemaining));
+  } else if (timerRemaining === 0) {
+    speak('Done');
+    clearInterval(timerInterval);
+    timerRunning = false;
+    document.getElementById('timer-playpause').textContent = '▶';
+    if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+  }
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(timerRemaining / 60);
+  const s = timerRemaining % 60;
+  const display = document.getElementById('timer-display');
+  display.textContent = `${m}:${s.toString().padStart(2,'0')}`;
+  const pct = timerTotal > 0 ? ((timerTotal - timerRemaining) / timerTotal) * 100 : 0;
+  document.getElementById('timer-fill').style.width = pct + '%';
+  if (timerRemaining <= 5 && timerRemaining > 0) display.className = 'timer-display warning';
+  else if (timerRemaining === 0) display.className = 'timer-display done';
+  else display.className = 'timer-display';
+}
+
+function timerPlayPause() {
+  if (preStartCount > 0) {
+    clearInterval(preStartInterval);
+    speakCancel();
+    preStartCount = 0;
+    document.getElementById('timer-label').textContent = timerName;
+    document.getElementById('timer-playpause').textContent = '▶';
+    return;
+  }
+  if (timerRemaining === 0) { timerReset(); return; }
+  if (timerRunning) {
+    clearInterval(timerInterval);
+    timerRunning = false;
+    document.getElementById('timer-playpause').textContent = '▶';
+  } else {
+    timerRunning = true;
+    document.getElementById('timer-playpause').textContent = '⏸';
+    timerInterval = setInterval(tickTimer, 1000);
+  }
+}
+
+function timerReset() {
+  clearInterval(timerInterval);
+  clearInterval(preStartInterval);
+  speakCancel();
+  preStartCount = 0;
+  timerRunning = false;
+  timerRemaining = timerTotal;
+  document.getElementById('timer-display').className = 'timer-display';
+  document.getElementById('timer-fill').style.width = '0%';
+  document.getElementById('timer-playpause').textContent = '⏸';
+  updateTimerDisplay();
+  beginPreStart();
+}
+
+function timerClose() {
+  clearInterval(timerInterval);
+  clearInterval(preStartInterval);
+  speakCancel();
+  preStartCount = 0;
+  timerRunning = false;
+  document.getElementById('timer-bar').classList.remove('visible');
+}
+
 </script>
 </body>
 </html>
