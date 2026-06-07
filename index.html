@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Strength — 10 Week Program</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;600;700;900&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0e0e0e;--surface:#161616;--border:#2a2a2a;
+    --accent:#e8c547;--accent2:#e05a2b;--text:#f0ede6;
+    --muted:#6b6b6b;--green:#4caf7d;--blue:#5b9bd5;--purple:#a07dd5;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--text);font-family:'Barlow',sans-serif;font-weight:300;min-height:100vh;padding:0 0 80px;}
+
+  /* HEADER */
+  header{border-bottom:1px solid var(--border);padding:20px 16px 16px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;}
+  .logo{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:1.7rem;letter-spacing:0.04em;line-height:1;text-transform:uppercase;}
+  .logo span{color:var(--accent);}
+  .hdr-right{display:flex;flex-direction:column;align-items:flex-end;gap:4px;}
+  .phase-badge{font-family:'Barlow Condensed',sans-serif;font-size:0.7rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;padding:3px 8px;border-radius:2px;white-space:nowrap;}
+  .phase-1{background:#1c1800;color:var(--accent);border:1px solid #3a3000;}
+  .phase-2{background:#1a0f00;color:var(--accent2);border:1px solid #3a2000;}
+  .phase-3{background:#0f0a1c;color:var(--purple);border:1px solid #2a1a4a;}
+  .phase-4{background:#0a1a0f;color:var(--green);border:1px solid #1a4a2a;}
+
+  /* WEEK SELECTOR */
+  .week-selector{padding:12px 16px;border-bottom:1px solid var(--border);background:#111;}
+  .week-selector-label{font-family:'Barlow Condensed',sans-serif;font-size:0.65rem;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+  .week-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;}
+  .week-btn{
+    padding:6px 2px;text-align:center;cursor:pointer;
+    font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.75rem;
+    border-radius:4px;border:1px solid var(--border);background:var(--surface);
+    color:var(--muted);transition:all 0.15s;user-select:none;position:relative;
+  }
+  .week-btn.active{background:#1c1800;border-color:var(--accent);color:var(--accent);}
+  .week-btn.completed{border-color:#2a3a2a;color:var(--green);}
+  .week-btn.completed::after{content:'';width:4px;height:4px;border-radius:50%;background:var(--green);position:absolute;top:3px;right:3px;}
+  .week-btn:hover:not(.active){color:var(--text);border-color:#444;}
+  .week-num{font-size:0.85rem;}
+  .week-phase-dot{font-size:0.5rem;opacity:0.6;}
+
+  /* PROGRESSION BANNER */
+  .prog-banner{margin:12px 16px 0;padding:12px 14px;border-radius:6px;font-size:0.78rem;line-height:1.55;}
+  .prog-banner.p1{background:#1a1600;border:1px solid #2e2600;color:#b09030;}
+  .prog-banner.p2{background:#1a1000;border:1px solid #3a2000;color:#c07030;}
+  .prog-banner.p3{background:#100d1c;border:1px solid #2a1a4a;color:#8060b0;}
+  .prog-banner.p4{background:#0a1a0f;border:1px solid #1a4a2a;color:#40a060;}
+  .prog-banner strong{font-weight:600;display:block;margin-bottom:3px;}
+
+  /* DAY TABS */
+  .tabs{display:flex;border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none;}
+  .tabs::-webkit-scrollbar{display:none;}
+  .tab{flex:1;min-width:80px;padding:12px 6px;text-align:center;cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.75rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);border-bottom:2px solid transparent;transition:all 0.2s;user-select:none;position:relative;}
+  .tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+  .tab:hover:not(.active){color:var(--text);}
+  .tab.done::after{content:'';width:4px;height:4px;border-radius:50%;background:var(--green);position:absolute;top:6px;left:50%;transform:translateX(-50%);display:block;}
+
+  /* CONTENT */
+  .content{padding:0 16px;}
+  .day-header{padding:16px 0 4px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;}
+  .day-name{font-family:'Barlow Condensed',sans-serif;font-size:2rem;font-weight:900;text-transform:uppercase;letter-spacing:0.02em;line-height:1;}
+  .day-focus{font-size:0.78rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent2);font-weight:500;}
+  .note{font-size:0.77rem;color:var(--muted);margin:4px 0 0;line-height:1.5;}
+
+  /* PROGRESSION TAG on exercise */
+  .prog-tag{display:inline-block;font-family:'Barlow Condensed',sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;padding:1px 5px;border-radius:2px;margin-left:6px;vertical-align:middle;}
+  .prog-tag.up{background:#1a0a00;color:var(--accent2);border:1px solid #3a1500;}
+  .prog-tag.new{background:#0a100a;color:var(--green);border:1px solid #1a3a1a;}
+  .prog-tag.test{background:#100d1c;color:var(--purple);border:1px solid #2a1a4a;}
+
+  /* SECTION TABS */
+  .section-tabs{display:flex;margin:14px 0 0;border:1px solid var(--border);border-radius:6px;overflow:hidden;}
+  .section-tab{flex:1;padding:9px 6px;text-align:center;cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.7rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);background:var(--surface);transition:all 0.18s;user-select:none;}
+  .section-tab:not(:last-child){border-right:1px solid var(--border);}
+  .section-tab.active-workout{color:var(--accent);background:#1c1a0f;}
+  .section-tab.active-stretch{color:var(--blue);background:#0f141c;}
+
+  /* CIRCUIT LABEL */
+  .circuit-label{font-family:'Barlow Condensed',sans-serif;font-size:0.68rem;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);margin:16px 0 8px;display:flex;align-items:center;gap:8px;}
+  .circuit-label::after{content:'';flex:1;height:1px;background:var(--border);}
+
+  /* EXERCISE CARDS */
+  .exercises{display:flex;flex-direction:column;gap:7px;}
+  .ex-wrap{display:flex;flex-direction:column;}
+  .ex-card{background:var(--surface);border:1px solid var(--border);border-radius:6px 6px 0 0;padding:12px 14px;display:flex;align-items:center;gap:12px;position:relative;overflow:hidden;}
+  .ex-card.no-exp{border-radius:6px;}
+  .ex-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--border);transition:background 0.2s;}
+  .ex-card.checked{background:#1a1f1a;border-color:#2e402e;}
+  .ex-card.checked::before{background:var(--green);}
+  .ex-card.stretch-card{border-color:#1e2e3e;background:#0f141c;}
+  .ex-card.stretch-card::before{background:#1a2a3a;}
+  .ex-num{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:1rem;color:var(--muted);min-width:20px;text-align:right;transition:color 0.2s;flex-shrink:0;}
+  .ex-card.checked .ex-num{color:var(--green);}
+  .ex-info{flex:1;min-width:0;}
+  .ex-name{font-weight:500;font-size:0.92rem;margin-bottom:2px;}
+  .ex-card.checked .ex-name{text-decoration:line-through;color:var(--muted);}
+  .ex-detail{font-size:0.73rem;color:var(--muted);}
+  .ex-detail strong{color:var(--accent);font-weight:600;}
+  .ex-detail .kb{color:var(--accent2);}
+  .ex-detail.stretch-dur strong{color:var(--blue);}
+  .ex-actions{display:flex;align-items:center;gap:7px;flex-shrink:0;}
+  .info-btn{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--border);background:transparent;color:var(--muted);font-size:0.72rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s;font-family:'Barlow Condensed',sans-serif;flex-shrink:0;}
+  .info-btn:hover,.info-btn.open{border-color:var(--accent);color:var(--accent);background:rgba(232,197,71,0.07);}
+  .info-btn.stretch-info:hover,.info-btn.stretch-info.open{border-color:var(--blue);color:var(--blue);background:rgba(91,155,213,0.07);}
+  .check-icon{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.2s;color:transparent;font-size:0.68rem;cursor:pointer;}
+  .ex-card.checked .check-icon{background:var(--green);border-color:var(--green);color:#0e0e0e;}
+
+  /* EXPLAINER */
+  .ex-explainer{background:#121212;border:1px solid var(--border);border-top:none;border-radius:0 0 6px 6px;padding:0 14px;max-height:0;overflow:hidden;transition:max-height 0.35s ease,padding 0.3s ease;}
+  .ex-explainer.stretch-exp{background:#0a0f15;border-color:#1e2e3e;}
+  .ex-explainer.open{max-height:400px;padding:12px 14px;}
+  .explainer-section{margin-bottom:10px;}
+  .explainer-section:last-child{margin-bottom:0;}
+  .explainer-label{font-family:'Barlow Condensed',sans-serif;font-size:0.62rem;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--accent);margin-bottom:3px;}
+  .explainer-label.why{color:var(--accent2);}
+  .explainer-label.cues{color:var(--green);}
+  .explainer-label.feel{color:var(--blue);}
+  .explainer-text{font-size:0.78rem;color:#a0a0a0;line-height:1.55;}
+
+  /* PROGRESS BAR */
+  .progress-bar-wrap{margin:16px 0 0;display:flex;align-items:center;gap:10px;}
+  .progress-bar{flex:1;height:4px;background:var(--border);border-radius:2px;overflow:hidden;}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:2px;transition:width 0.4s ease;}
+  .progress-pct{font-family:'Barlow Condensed',sans-serif;font-size:0.73rem;font-weight:700;color:var(--muted);min-width:34px;text-align:right;}
+  .complete-msg{margin:12px 0 0;background:#1a2a1a;border:1px solid #2e502e;border-radius:6px;padding:12px 14px;font-size:0.83rem;color:var(--green);font-weight:500;text-align:center;display:none;letter-spacing:0.04em;}
+  .complete-msg.show{display:block;}
+
+  /* TIPS */
+  .rest-tip{margin:16px 0 0;padding:12px 14px;border:1px dashed var(--border);border-radius:6px;font-size:0.76rem;color:var(--muted);line-height:1.6;}
+  .rest-tip strong{color:var(--text);font-weight:500;}
+  .stretch-tip{margin:16px 0 0;padding:12px 14px;border:1px dashed #1e2e3e;border-radius:6px;font-size:0.76rem;color:#5a7a9a;line-height:1.6;}
+  .stretch-tip strong{color:#7aaaca;font-weight:500;}
+
+  /* WEEK OVERVIEW MODAL */
+  .week-overview{margin:12px 16px 0;padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:6px;}
+  .overview-title{font-family:'Barlow Condensed',sans-serif;font-size:0.65rem;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+  .overview-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+  .overview-item{font-size:0.75rem;color:var(--muted);line-height:1.4;}
+  .overview-item span{color:var(--text);font-weight:500;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Daily <span>Strength</span></div>
+  <div class="hdr-right">
+    <div class="phase-badge phase-1" id="phase-badge">Phase 1 · Build</div>
+  </div>
+</header>
+
+<div class="week-selector">
+  <div class="week-selector-label">10-Week Program</div>
+  <div class="week-grid" id="week-grid"></div>
+</div>
+
+<div id="prog-banner" class="prog-banner p1"></div>
+
+<div class="tabs" id="tabs">
+  <div class="tab active" data-day="0" onclick="switchDay(0)">Mon</div>
+  <div class="tab" data-day="1" onclick="switchDay(1)">Tue</div>
+  <div class="tab" data-day="2" onclick="switchDay(2)">Wed</div>
+  <div class="tab" data-day="3" onclick="switchDay(3)">Thu</div>
+  <div class="tab" data-day="4" onclick="switchDay(4)">Fri</div>
+  <div class="tab" data-day="5" onclick="switchDay(5)">Sat</div>
+  <div class="tab" data-day="6" onclick="switchDay(6)">Sun</div>
+</div>
+
+<div class="content" id="content"></div>
+
+<script>
+// ─── PHASES ─────────────────────────────────────────────────────────────────
+const phases = [
+  { weeks:[1,2,3], name:"Phase 1 · Build", cls:"phase-1", bannerCls:"p1",
+    desc:"<strong>Weeks 1–3 · Build the habit.</strong> Lock in movement quality. Nail every cue before adding load. 3 rounds on main days.",
+    rounds:3, plankSec:35, hollowSec:22, glute:15 },
+  { weeks:[4,5,6], name:"Phase 2 · Volume", cls:"phase-2", bannerCls:"p2",
+    desc:"<strong>Weeks 4–6 · Add volume.</strong> 4 rounds on main days. Plank up to 50 sec, hollow body up to 32 sec. Same movements, more work.",
+    rounds:4, plankSec:50, hollowSec:32, glute:18 },
+  { weeks:[7,8,9], name:"Phase 3 · Intensity", cls:"phase-3", bannerCls:"p3",
+    desc:"<strong>Weeks 7–9 · Raise the bar.</strong> 4 rounds with exercise progressions — harder variations, heavier KB where applicable.",
+    rounds:4, plankSec:60, hollowSec:40, glute:20 },
+  { weeks:[10], name:"Phase 4 · Test", cls:"phase-4", bannerCls:"p4",
+    desc:"<strong>Week 10 · Test week.</strong> 2 rounds only, but go to max effort on key exercises. Track push-up max, plank hold, and see how far you've come.",
+    rounds:2, plankSec:99, hollowSec:99, glute:99 },
+];
+
+function getPhase(w) { return phases.find(p => p.weeks.includes(w)) || phases[0]; }
+
+// ─── EXERCISE PROGRESSIONS ───────────────────────────────────────────────────
+// Each exercise has base + phase3 variation
+// detail() receives (phase, weekNum) and returns the detail HTML
+
+const ex = {
+  pushup: {
+    name: (p) => p===3 ? "Archer / Feet-Elevated Push-ups" : "Push-ups",
+    tag: (p) => p===3 ? '<span class="prog-tag new">Progressed</span>' : p===4?'<span class="prog-tag test">Max reps</span>':'',
+    detail: (p,rds) => p===4
+      ? `<strong>MAX reps</strong> × ${rds} rounds — best total ever`
+      : p===3 ? `<strong>8–12 reps</strong> · <span style="color:var(--accent2)">feet elevated or archer variation</span>`
+      : `<strong>10–15 reps</strong> — controlled descent, full lockout`,
+    what:"Classic horizontal push. Trains chest, shoulders, and triceps. Phase 3: archer push-ups shift more load to one side at a time; feet-elevated shifts load to upper chest and shoulders.",
+    why:"Foundational upper body strength with zero equipment. Progressive loading ensures you keep adapting beyond the first few weeks.",
+    cues:"Hands slightly wider than shoulders. Body in a straight line. Lower until chest nearly touches the floor. 3 sec down, 1 sec up. Archer: reach one arm wide, load the other. Elevated: hands on floor, feet on chair."
+  },
+  gobletSq: {
+    name: (p) => "KB Goblet Squat",
+    tag: (p) => p>=2 ? '<span class="prog-tag up">+1 round</span>' : '',
+    detail: (p) => p===4
+      ? `<strong>MAX reps</strong> · <span class="kb">16 kg</span> — unbroken`
+      : `<strong>12 reps</strong> · <span class="kb">16 kg</span> — pause 1 sec at bottom`,
+    what:"A squat holding the KB at chest height. Forces an upright torso and improves squat mechanics.",
+    why:"Trains quads, glutes, and core together. The bottom pause kills the stretch reflex — pure muscle, no bounce.",
+    cues:"Hold KB by the horns at sternum height. Feet shoulder-width, slight toe-out. Sit straight down, elbows inside knees. Pause. Drive through the floor."
+  },
+  plank: {
+    name: () => "Plank",
+    tag: (p) => p===3 ? '<span class="prog-tag up">60 sec</span>' : p===2 ? '<span class="prog-tag up">50 sec</span>' : '',
+    detail: (p) => p===4
+      ? `<strong>MAX hold</strong> — note your time`
+      : p===3 ? `<strong>60 sec</strong> — brace hard, no hips dropping`
+      : p===2 ? `<strong>50 sec</strong> — brace hard, no hips dropping`
+      : `<strong>35 sec</strong> — brace hard, no hips dropping`,
+    what:"An isometric anti-extension core exercise. You resist gravity trying to bend your spine.",
+    why:"Real core strength is about resisting movement. Directly transfers to every CF lift.",
+    cues:"Forearms on floor, elbows under shoulders. Squeeze glutes, brace abs. No sagging hips. Push the floor away with your elbows. If form breaks, stop and reset."
+  },
+  halo: {
+    name: () => "KB Halo",
+    tag: () => '',
+    detail: () => `<strong>8 reps each way</strong> · <span class="kb">12 kg</span> — slow and controlled`,
+    what:"Circle the KB around your head while keeping your torso completely still.",
+    why:"Shoulder health — warms up and strengthens the rotator cuff and scapular stabilisers in all planes.",
+    cues:"Stand tall or kneel. Hold KB by the horns upside-down. Circle slowly around your head. Brace your core. CW 8, then CCW 8."
+  },
+  kbRDL: {
+    name: () => "KB Romanian Deadlift",
+    tag: (p) => p>=2 ? '<span class="prog-tag up">+1 round</span>' : '',
+    detail: () => `<strong>10 reps each side</strong> · <span class="kb">16 kg</span> — hip hinge, soft knee`,
+    what:"A single-leg hinge movement holding one KB, with your free leg extending behind for counterbalance.",
+    why:"Builds single-leg hamstring and glute strength. Fixes left-right imbalances and improves hip hinge mechanics.",
+    cues:"Hold KB in the opposite hand to the working leg. Push hips back, hinge forward, back flat. Drive through the heel to return."
+  },
+  superman: {
+    name: () => "Superman Hold",
+    tag: () => '',
+    detail: () => `<strong>10 reps × 3 sec hold</strong> — squeeze glutes & upper back`,
+    what:"Lie face-down and lift your arms, chest, and legs off the floor simultaneously.",
+    why:"Trains spinal erectors, glutes, and upper back — chronically weak in desk-heavy lifestyles.",
+    cues:"Lie face-down, arms overhead. Squeeze glutes and upper back simultaneously to lift. Hold 3 sec. Think 'long' not 'high.'"
+  },
+  invRow: {
+    name: (p) => p===3 ? "Inverted Row (feet elevated)" : "Inverted Row",
+    tag: (p) => p===3 ? '<span class="prog-tag new">Feet elevated</span>' : '',
+    detail: () => `<strong>10–12 reps</strong> — chest to bar, strict`,
+    what:"Hang under a table or low bar and pull your chest up to it. Phase 3: elevate your feet on a chair for more load.",
+    why:"Corrects the push/pull imbalance most people have. Builds mid-back and biceps, carries over to pull-ups and rowing.",
+    cues:"Grip overhand, shoulder-width. Body rigid. Pull until chest touches. Lower slowly (3 sec). P3: feet on a chair or box."
+  },
+  deadBug: {
+    name: () => "Dead Bug",
+    tag: () => '',
+    detail: () => `<strong>8 reps each side</strong> — lower back pressed to floor`,
+    what:"Lie on your back and move opposite arm and leg away from your body while keeping your lower back completely flat.",
+    why:"Trains deep core stability — resisting extension, exactly what you need for pressing and deadlifting.",
+    cues:"Arms up, hips and knees at 90°. Press lower back hard into the floor. Lower opposite arm and leg. If back arches, reduce range."
+  },
+  wgsStretch: {
+    name: () => "World's Greatest Stretch",
+    tag: () => '',
+    detail: () => `<strong>5 reps each side</strong> — slow and deliberate`,
+    what:"A multi-joint mobility sequence: lunge, rotate, reach. Hits hip flexors, thoracic spine, hamstrings, and shoulders.",
+    why:"One of the best bang-for-buck mobility drills. Opens up positions that tight desk-sitting closes down.",
+    cues:"Step into a lunge. Place same-side hand on the floor inside your foot. Rotate and reach the opposite arm up. Hold 2 sec. Then reach under. Switch."
+  },
+  catCow: {
+    name: () => "Cat-Cow",
+    tag: () => '',
+    detail: () => `<strong>10 reps</strong> — breathe into each position`,
+    what:"On hands and knees, alternate between arching your spine upward (cat) and dipping it downward (cow).",
+    why:"Restores spinal mobility and reduces stiffness. Activates the parasympathetic system — useful on a recovery day.",
+    cues:"Exhale and round up (cat). Inhale and let belly drop (cow). Move slowly. The breath is the point."
+  },
+  hipCircles: {
+    name: () => "Hip Circles",
+    tag: () => '',
+    detail: () => `<strong>10 reps each direction</strong> — open the hips`,
+    what:"Standing on one leg, draw large circles with your raised knee. Forward, out, back, in. Then reverse.",
+    why:"Restores hip joint mobility stiffened by sitting. Lubricates the joint and maintains full range of motion.",
+    cues:"Stand on one foot. Draw the biggest circle you can. Slow and controlled. 10 forward, 10 back. Switch."
+  },
+  windmill: {
+    name: () => "KB Windmill",
+    tag: () => '',
+    detail: () => `<strong>6 reps each side</strong> · <span class="kb">12 kg</span> — don't rush`,
+    what:"Press KB overhead, hinge sideways while keeping the arm straight — lowering toward the opposite side.",
+    why:"A complete single exercise for shoulder health, hip mobility, and lateral core.",
+    cues:"Press KB overhead, arm locked. Turn feet 45° away from KB side. Push hip out and hinge sideways. Eyes on the KB at all times."
+  },
+  deepSqHold: {
+    name: () => "Deep Squat Hold",
+    tag: () => '',
+    detail: () => `<strong>60 sec</strong> — use KB as counterweight if needed`,
+    what:"Hold the bottom of a squat for 60 seconds. Feet flat, hips below parallel, spine neutral.",
+    why:"Restores hip, ankle, and thoracic mobility. Regular exposure dramatically improves squat mechanics.",
+    cues:"Feet slightly wider than shoulder-width, toes out. Hold KB as counterweight if needed. Relax and breathe."
+  },
+  suitcaseCarry: {
+    name: () => "KB Suitcase Carry",
+    tag: (p) => p>=2 ? '<span class="prog-tag up">+1 round</span>' : '',
+    detail: () => `<strong>20m each hand</strong> · <span class="kb">16 kg</span> — tall posture, no lean`,
+    what:"Walk 20 meters holding a KB in one hand. Challenge is staying completely upright while one side is loaded.",
+    why:"Trains anti-lateral-flexion core strength plus grip and shoulder stability. Arguably the most underrated core exercise.",
+    cues:"Don't lean toward or away from the KB. Shoulders level, core braced. Controlled gait. If you start leaning, it's too heavy."
+  },
+  sidePlank: {
+    name: () => "Side Plank",
+    tag: (p) => p===3 ? '<span class="prog-tag new">Hip dips</span>' : p===2 ? '<span class="prog-tag up">40 sec</span>' : '',
+    detail: (p) => p===3
+      ? `<strong>30 sec + 10 hip dips</strong> each side`
+      : p===2 ? `<strong>40 sec each side</strong> — hips high, stay stacked`
+      : `<strong>30 sec each side</strong> — hips high, stay stacked`,
+    what:"Support yourself on one forearm and side of your foot. Phase 3: add hip dips — lower hip to floor and raise back up.",
+    why:"Builds the lateral core — obliques and QL — which protect the spine from side-bending forces.",
+    cues:"Forearm on floor, elbow under shoulder. Drive hips up into a straight line. P3 hip dips: controlled, full range."
+  },
+  hollow: {
+    name: () => "Hollow Body Hold",
+    tag: (p) => p===3 ? '<span class="prog-tag up">40 sec</span>' : p===2 ? '<span class="prog-tag up">32 sec</span>' : '',
+    detail: (p) => p===4
+      ? `<strong>MAX hold</strong> — note your time`
+      : p===3 ? `<strong>40 sec</strong> — lower back flat, arms overhead`
+      : p===2 ? `<strong>32 sec</strong> — lower back flat, arms overhead`
+      : `<strong>22 sec</strong> — lower back flat, arms overhead`,
+    what:"Hold a compressed position on your back — lower back pressed to floor, arms overhead, legs raised.",
+    why:"Foundation of CF gymnastics. Train it directly and every kipping movement becomes more efficient.",
+    cues:"Arms overhead, lower back pressed into the floor. Lift legs and shoulders off floor. Legs higher = easier. If back arches, raise your legs."
+  },
+  gobletSlowSq: {
+    name: (p) => p===3 ? "KB Goblet Squat — 4 sec descent" : "KB Goblet Hold Squat",
+    tag: (p) => p===3 ? '<span class="prog-tag new">4 sec</span>' : '',
+    detail: (p) => p===3
+      ? `<strong>10 reps</strong> · <span class="kb">16 kg</span> — 4-sec descent`
+      : `<strong>10 reps</strong> · <span class="kb">12 kg</span> — 3-sec descent`,
+    what:"Goblet squat with a deliberate slow descent. The slow lowering eliminates momentum and forces true strength.",
+    why:"Eccentric strength is where most people are weakest. Slowing the descent builds far more quad and glute strength. P3 uses heavier KB and one more second.",
+    cues:"Lower over 3–4 full seconds — count it out. Pause briefly at the bottom. Drive up at normal speed. If knees cave, reduce weight."
+  },
+  pikePushup: {
+    name: (p) => p===3 ? "Pike Push-ups (deficit)" : "Pike Push-ups",
+    tag: (p) => p===3 ? '<span class="prog-tag new">Deficit</span>' : '',
+    detail: () => `<strong>8–12 reps</strong> — shoulder-dominant, hips high`,
+    what:"A push-up variation with hips high. Shifts load from chest to shoulders. Phase 3: hands on books/plates to increase range of motion.",
+    why:"Builds shoulder pressing strength without loading the spine. Stepping stone toward handstand push-ups.",
+    cues:"Walk feet in, push hips high, inverted V. Bend elbows to lower head between hands. P3: hands elevated on books/plates for extra depth."
+  },
+  splitSq: {
+    name: (p) => p===3 ? "Bulgarian Split Squat" : "KB Split Squat",
+    tag: (p) => p===3 ? '<span class="prog-tag new">Rear foot elevated</span>' : '',
+    detail: (p) => p===3
+      ? `<strong>10 reps each leg</strong> · <span class="kb">16 kg</span> — rear foot on chair`
+      : `<strong>10 reps each leg</strong> · <span class="kb">12 kg</span> — rear foot elevated if possible`,
+    what:"Single-leg squat. Phase 3 (Bulgarian): rear foot elevated on a chair, full depth. Significantly harder and better hip flexor stretch.",
+    why:"Builds unilateral leg strength, fixing imbalances bilateral squatting hides. Bulgarian version increases range and quad loading substantially.",
+    cues:"Rear foot on chair. Lower straight down — front shin vertical. Drive through the front heel. Do all reps one side before switching."
+  },
+  tricepDips: {
+    name: () => "Tricep Dips",
+    tag: (p) => p>=2 ? '<span class="prog-tag up">+1 round</span>' : '',
+    detail: () => `<strong>12–15 reps</strong> — full ROM, elbows back`,
+    what:"Using a chair, lower and press your bodyweight through your triceps.",
+    why:"Triceps are often underdeveloped vs chest. Strong triceps improve lockout in pressing and ring dips in CF.",
+    cues:"Hands on chair edge, fingers forward. Elbows point backward — don't flare out. Upper arms roughly parallel at bottom."
+  },
+  gluteBridge: {
+    name: (p) => p===3 ? "Single-Leg Glute Bridge" : "Glute Bridge",
+    tag: (p) => p===3 ? '<span class="prog-tag new">Single leg</span>' : p===4 ? '<span class="prog-tag test">Max reps</span>' : '',
+    detail: (p) => p===4
+      ? `<strong>MAX reps each side</strong> — note your count`
+      : p===3 ? `<strong>12 reps each side</strong> — pause and squeeze at top`
+      : `<strong>15 reps</strong> — pause and squeeze at top`,
+    what:"Drive hips up from your back. Phase 3: single-leg version doubles the demand on each glute.",
+    why:"Activates and strengthens the glutes — the most powerful muscle group. Weak glutes = lower back and knee issues.",
+    cues:"Feet flat, hip-width. Press through heels to drive hips up. Squeeze hard at the top, 1-2 sec. Ribs stay down. P3: one foot raised, keep hips level."
+  },
+  kbDL: {
+    name: () => "KB Deadlift",
+    tag: (p) => p===4 ? '<span class="prog-tag test">Max weight</span>' : '',
+    detail: (p) => p===4
+      ? `<strong>5 reps</strong> — heaviest KB you can do with perfect form`
+      : `<strong>5 reps</strong> — reset each rep, full tension`,
+    what:"Hinge at the hips, grip the KB, and stand up with full tension rebuilt from the floor each rep.",
+    why:"Foundation that makes cleans, swings, and barbell deadlifts safer and stronger.",
+    cues:"KB between feet. Push hips back, hinge forward. Big breath, brace core, drive through the floor. Reset completely before next rep."
+  },
+  kbClean: {
+    name: () => "KB Clean",
+    tag: () => '',
+    detail: (p) => p===2||p===3
+      ? `<strong>6 reps each side</strong> — soft catch, no wrist bang`
+      : `<strong>5 reps each side</strong> — soft catch, no wrist bang`,
+    what:"Swing the KB from between your legs and guide it to the rack position at your shoulder in one fluid motion.",
+    why:"Develops explosive hip power and teaches the clean receiving position. Directly transfers to barbell cleans in CF.",
+    cues:"Hinge back, swing KB between legs. Drive hips forward explosively. Pull elbow back to guide KB into rack. Float, don't crash."
+  },
+  kbPress: {
+    name: (p) => p===3 ? "KB Press (push press P3)" : "KB Press",
+    tag: (p) => p===3 ? '<span class="prog-tag new">Push press</span>' : '',
+    detail: (p) => p===2||p===3
+      ? `<strong>6 reps each side</strong> · <span class="kb">16 kg</span> — brace core`
+      : `<strong>5 reps each side</strong> · <span class="kb">16 kg</span> — brace core, no lean back`,
+    what:"Strict single-arm overhead press from the rack. Phase 3 option: push press (small dip and drive) to handle heavier load or add power.",
+    why:"Builds shoulder and upper back strength. Single-arm version exposes side-to-side differences.",
+    cues:"Start in rack. Brace hard. Press straight up. Lock out fully. Lower slowly. P3 push press: slight knee dip, drive up, catch locked out."
+  },
+  kbFrontSq: {
+    name: () => "KB Front Squat",
+    tag: (p) => p===3 ? '<span class="prog-tag new">Double KB</span>' : '',
+    detail: (p) => p===3
+      ? `<strong>5 reps</strong> — clean both KBs to rack, then squat`
+      : `<strong>5 reps</strong> — clean the KB, then squat`,
+    what:"Clean KB(s) to rack position, then squat. Phase 3: use both KBs (12+16) for a heavier bilateral front squat.",
+    why:"Combines squat strength with core anti-rotation. Phase 3 bilateral version directly improves barbell front squats.",
+    cues:"Clean KB(s) to rack. Elbows tucked tight throughout. Squat as upright as possible. Drive through heels."
+  }
+};
+
+// ─── STRETCHES (same all phases) ────────────────────────────────────────────
+const stretches = {
+  mon:[
+    {name:"Doorway Chest Stretch",dur:"45 sec each side",what:"Stand in a doorway, place one forearm on the frame at 90°, and gently lean forward to open the chest.",why:"Releases the pecs and anterior shoulder — exactly what tightens up during push-up volume.",feel:"A gentle pull across the front of your chest and into the front of the shoulder. Never sharp or pinching."},
+    {name:"Child's Pose",dur:"60 sec",what:"Kneel, sit back toward your heels, and reach your arms forward on the floor.",why:"Decompresses the spine and stretches the lats — which tighten during pressing as stabilisers.",feel:"A broad stretch across the upper back and into the armpits. Let your chest sink lower with each exhale."},
+    {name:"Kneeling Hip Flexor Stretch",dur:"45 sec each side",what:"Lunge forward with one leg, drop the rear knee to the floor, and gently press your hips forward.",why:"Squatting tightens the hip flexors. This counteracts that and keeps your hips neutral for the next session.",feel:"A stretch at the front of the hip on the rear-leg side. Keep your torso upright and core lightly braced."},
+    {name:"Thread the Needle",dur:"30 sec each side",what:"On all fours, slide one arm under your body along the floor, rotating your thoracic spine.",why:"Restores thoracic rotation — often compressed during planks and pushing.",feel:"A rotational stretch through the mid-back. Let gravity do the work. Don't force it."}
+  ],
+  tue:[
+    {name:"Standing Hamstring Stretch",dur:"45 sec each side",what:"Stand, place one heel on a low surface, and hinge forward at the hip keeping your back flat.",why:"Directly releases the hamstrings worked in the RDL. Tight hamstrings pull on the lower back.",feel:"A pull down the back of the raised leg. Keep your back flat — don't round forward."},
+    {name:"Lat Stretch (doorway or bar)",dur:"45 sec each side",what:"Hold a doorframe with one hand, sit your hips back, and let your body hang and rotate slightly.",why:"Inverted rows activate the lats heavily. Stretching them improves overhead range of motion.",feel:"A stretch deep into the side of your back and armpit. Breathe and sink deeper each exhale."},
+    {name:"Pigeon Pose / Figure-4",dur:"60 sec each side",what:"Cross one ankle over the opposite knee and gently press the crossed knee away from you.",why:"The glutes and external rotators are heavily worked in hinges. The most effective way to release them.",feel:"Deep in the outer hip. Breathe slowly and stay relaxed. Don't force it."},
+    {name:"Doorway Pec Minor Stretch",dur:"30 sec each side",what:"Raise arm to 90° against a doorframe and slowly rotate your body away.",why:"Balances the rear shoulder work from rows by opening the front.",feel:"Front of the shoulder and upper chest. Shoulder blade pulled back and down."}
+  ],
+  wed:[
+    {name:"Supine Spinal Twist",dur:"60 sec each side",what:"Lie on your back, pull one knee to your chest, then let it fall across your body to the opposite side.",why:"Resets the spine after full-body mobility and releases lower back and hip tension.",feel:"Rotation through the mid and lower back. Keep both shoulders flat on the floor."},
+    {name:"Butterfly Stretch",dur:"60 sec",what:"Sit with the soles of your feet together and let your knees fall out to the sides. Gently lean forward.",why:"Addresses inner-thigh tightness. Often tight in people who sit or do a lot of bilateral squatting.",feel:"Inner thighs and groin. Use elbows on knees to gently add pressure. Never bounce."},
+    {name:"90/90 Hip Stretch",dur:"45 sec each side",what:"Sit with both knees at 90° angles — front leg in front, rear leg to the side.",why:"Targets both internal and external hip rotation simultaneously. Most complete single hip stretch.",feel:"Deep in the outer hip of the front leg and front of the hip of the rear leg."}
+  ],
+  thu:[
+    {name:"Side-Lying Quad Stretch",dur:"45 sec each side",what:"Lie on your side, bend the top knee, and hold your ankle pulling heel toward glutes.",why:"The quad gets loaded eccentrically in the slow goblet squat. This releases it and reduces DOMS.",feel:"Front of the thigh. Keep your knees stacked and hips forward."},
+    {name:"Oblique Side Stretch",dur:"30 sec each side",what:"Stand or sit, raise one arm overhead and reach laterally, creating a long arc down your side.",why:"Side planks and carries contract the lateral core intensely. Elongates those fibres.",feel:"The full length of your side — from hip to armpit. Breathe into it."},
+    {name:"Standing Calf Stretch",dur:"30 sec each side",what:"Place the ball of your foot against a wall and press your heel down, knee straight.",why:"Loaded carries put sustained demand on the calves and ankles for stability.",feel:"The belly of the calf. Keep the heel pressed firmly down."},
+    {name:"Neck and Trap Release",dur:"30 sec each side",what:"Sit tall, tilt your head to one side, and gently place your hand on top of your head. No pulling.",why:"Carrying and bracing loads isometrically tightens the upper traps. A common source of tension headaches.",feel:"The side of the neck and top of the shoulder. Very light — this is a release, not a pull."}
+  ],
+  fri:[
+    {name:"Low Lunge Hip Flexor Stretch",dur:"60 sec each side",what:"Drop into a lunge, rear knee on the floor, and press your hips gently forward with torso upright.",why:"Split squats load the hip flexor of the rear leg heavily. The best stretch to counteract that.",feel:"Front of the hip on the rear-leg side. Add a reach overhead with the same-side arm for a deeper psoas stretch."},
+    {name:"Standing Figure-4 Glute Stretch",dur:"45 sec each side",what:"Cross one ankle over the opposite knee and sit back into a single-leg squat position. Use a wall for balance.",why:"Glute bridges and split squats both fire the glutes hard. Releases glute medius and piriformis.",feel:"Deep in the outer hip of the crossed leg. The more you sit back, the deeper the stretch."},
+    {name:"Doorway Shoulder Stretch",dur:"30 sec each side",what:"Place your arm at 90° against a doorframe and slowly rotate your body away from it.",why:"Pike push-ups load the anterior deltoid and pec minor. Opening these up maintains shoulder health.",feel:"Front of the shoulder and into the chest. Keep your shoulder blade back and down."},
+    {name:"Seated Forward Fold",dur:"60 sec",what:"Sit with legs extended straight. Reach forward toward your feet, keeping your back as flat as possible.",why:"Leg day stiffens the hamstrings. A passive hold at end-range improves flexibility consistently over time.",feel:"Back of the legs from calves to hamstrings. Hinge from the hips, not the lower back."}
+  ],
+  sat:[
+    {name:"Thoracic Extension over Towel",dur:"60 sec",what:"Roll up a towel or use the floor, lean back and let your upper back drape over it, arms crossed or overhead.",why:"The KB complex demands sustained thoracic extension for pressing and cleans. This undoes compression.",feel:"A releasing sensation through the mid-back. Work segment by segment. Never on the lower back."},
+    {name:"Cross-Body Shoulder Stretch",dur:"30 sec each side",what:"Pull one arm across your chest with the opposite hand and hold, shoulder blade down.",why:"KB pressing and cleaning load the posterior shoulder and rotator cuff.",feel:"Back of the shoulder. Keep the stretched arm's shoulder down — don't let it rise."},
+    {name:"Sumo Squat Hold",dur:"60 sec",what:"Stand with feet wide, toes out significantly. Lower into a wide squat and hold.",why:"Front squats and deadlifts compress the hips through a narrow range. This opens the inner thigh and groin.",feel:"Inner thighs, groin, and hips. Use elbows to gently press knees outward."},
+    {name:"Wrist Flexor Stretch",dur:"30 sec each side",what:"Extend one arm forward palm-up, and with the other hand gently pull the fingers back toward you.",why:"KB cleaning and racking puts heavy demand on the wrist flexors.",feel:"Along the inside of your forearm. Gentle pressure only."}
+  ]
+};
+
+// ─── DAY DEFINITIONS ─────────────────────────────────────────────────────────
+function getDay(dayIdx, w) {
+  const p = getPhase(w);
+  const ph = phases.indexOf(p); // 0,1,2,3
+
+  const days = [
+    { // MONDAY
+      name:"Monday", focus:"Push + Core",
+      note: ph===0 ? `3 rounds · 30 sec rest between exercises · focus on form`
+           : ph===1 ? `4 rounds · 30 sec rest · volume week ${w}`
+           : ph===2 ? `4 rounds · advanced variations · push yourself`
+           : `2 rounds · MAX EFFORT · track your numbers`,
+      circuitLabel: `Circuit · ${ph===3?2:ph>=1?4:3} rounds`,
+      exercises:[
+        makeEx(ex.pushup, ph, w),
+        makeEx(ex.gobletSq, ph, w),
+        makeEx(ex.plank, ph, w),
+        makeEx(ex.halo, ph, w),
+      ],
+      stretches: stretches.mon
+    },
+    { // TUESDAY
+      name:"Tuesday", focus:"Hinge + Pull",
+      note: ph===0 ? `3 rounds · posterior chain focus · complements CF pushing`
+           : ph===1 ? `4 rounds · more volume on the hinge`
+           : ph===2 ? `4 rounds · progressed rows · heavier hinge`
+           : `2 rounds · MAX EFFORT`,
+      circuitLabel: `Circuit · ${ph===3?2:ph>=1?4:3} rounds`,
+      exercises:[
+        makeEx(ex.kbRDL, ph, w),
+        makeEx(ex.superman, ph, w),
+        makeEx(ex.invRow, ph, w),
+        makeEx(ex.deadBug, ph, w),
+      ],
+      stretches: stretches.tue
+    },
+    { // WEDNESDAY
+      name:"Wednesday", focus:"Active Recovery",
+      note:`Light movement to stay loose. 1–2 easy rounds. Never skip this.`,
+      circuitLabel:`Flow · 1–2 rounds`,
+      exercises:[
+        makeEx(ex.wgsStretch, ph, w),
+        makeEx(ex.catCow, ph, w),
+        makeEx(ex.hipCircles, ph, w),
+        makeEx(ex.windmill, ph, w),
+        makeEx(ex.deepSqHold, ph, w),
+      ],
+      stretches: stretches.wed
+    },
+    { // THURSDAY
+      name:"Thursday", focus:"Core + Carry",
+      note: ph===0 ? `3 rounds · anti-flexion, lateral core, and loaded carry`
+           : ph===1 ? `4 rounds · longer holds, more carry`
+           : ph===2 ? `4 rounds · side plank hip dips, heavier eccentric squat`
+           : `2 rounds · MAX EFFORT · track plank and hollow holds`,
+      circuitLabel: `Circuit · ${ph===3?2:ph>=1?4:3} rounds`,
+      exercises:[
+        makeEx(ex.suitcaseCarry, ph, w),
+        makeEx(ex.sidePlank, ph, w),
+        makeEx(ex.hollow, ph, w),
+        makeEx(ex.gobletSlowSq, ph, w),
+      ],
+      stretches: stretches.thu
+    },
+    { // FRIDAY
+      name:"Friday", focus:"Push + Legs",
+      note: ph===0 ? `3 rounds · upper push volume + unilateral legs`
+           : ph===1 ? `4 rounds · more volume pre-weekend`
+           : ph===2 ? `4 rounds · deficit pikes, Bulgarian split squats, single-leg bridges`
+           : `2 rounds · MAX EFFORT · max reps on push-ups and glute bridges`,
+      circuitLabel: `Circuit · ${ph===3?2:ph>=1?4:3} rounds`,
+      exercises:[
+        makeEx(ex.pikePushup, ph, w),
+        makeEx(ex.splitSq, ph, w),
+        makeEx(ex.tricepDips, ph, w),
+        makeEx(ex.gluteBridge, ph, w),
+      ],
+      stretches: stretches.fri
+    },
+    { // SATURDAY
+      name:"Saturday", focus:"KB Complex",
+      note: ph===0 ? `One KB, one flow. 4 rounds. Builds strength-endurance without heavy cardio.`
+           : ph===1 ? `5 rounds · same complex, extra round · 16 kg`
+           : ph===2 ? `5 rounds · push press + double KB front squat variations`
+           : `3 rounds · use heaviest KB possible with perfect form`,
+      circuitLabel: `KB Complex · ${ph===3?3:ph>=1?5:4} rounds · 16 kg`,
+      exercises:[
+        makeEx(ex.kbDL, ph, w),
+        makeEx(ex.kbClean, ph, w),
+        makeEx(ex.kbPress, ph, w),
+        makeEx(ex.kbFrontSq, ph, w),
+      ],
+      stretches: stretches.sat
+    },
+    { // SUNDAY
+      name:"Sunday", focus:"Full Body Finisher",
+      note: ph===0 ? `3 rounds · one exercise per muscle group · end the week strong`
+           : ph===1 ? `4 rounds · full body sweep · leave nothing in the tank`
+           : ph===2 ? `4 rounds · hardest variations · best session of the week`
+           : `2 rounds · MAX EFFORT on every exercise · note every score`,
+      circuitLabel: `Circuit · ${ph===3?2:ph>=1?4:3} rounds`,
+      exercises:[
+        {
+          name: ph===2 ? "Archer Push-ups" : "Push-ups",
+          tag: ph===2 ? '<span class="prog-tag new">Progressed</span>' : ph===3 ? '<span class="prog-tag test">Max reps</span>' : '',
+          detail: ph===3 ? `<strong>MAX reps</strong> — best total` : ph===2 ? `<strong>10 reps</strong> — load one side at a time` : `<strong>12 reps</strong> — controlled, full range`,
+          what:"Horizontal push to hit chest, shoulders and triceps. The Sunday finisher uses a slightly lower rep count to keep quality high after a full week.",
+          why:"Ends the week with push volume. By Sunday your nervous system is trained up — this is often when reps feel easiest.",
+          cues:"Full range, 3 sec down. No sagging hips. P3 archer: reach one arm wide, load the other side fully each rep."
+        },
+        {
+          name: ph===2 ? "KB Single-Leg RDL" : "KB Romanian Deadlift",
+          tag: ph===2 ? '<span class="prog-tag new">Single leg</span>' : '',
+          detail: ph===2 ? `<strong>8 reps each side</strong> · <span class="kb">16 kg</span>` : `<strong>10 reps each side</strong> · <span class="kb">16 kg</span> — hip hinge`,
+          what:"Hip hinge to hit hamstrings, glutes and lower back. Bookends the week with posterior chain work.",
+          why:"You've done pushing and pulling all week — finishing with a hinge pattern ensures nothing is left undertrained.",
+          cues:"Push hips back, back flat, drive through the heel. P3 single-leg: free leg extends behind, KB in opposite hand."
+        },
+        {
+          name: ph===2 ? "Pike Push-ups (deficit)" : "Pike Push-ups",
+          tag: ph===2 ? '<span class="prog-tag new">Deficit</span>' : '',
+          detail: `<strong>8–10 reps</strong> — hips high, shoulder-dominant`,
+          what:"Shoulder-focused push. Hits the anterior deltoid and upper chest in a different angle than regular push-ups.",
+          why:"A second push movement in the finisher ensures shoulder volume across the week, especially important for CF pressing.",
+          cues:"Inverted V shape. Lower head between hands. P3: hands on books or plates for extra depth."
+        },
+        {
+          name: ph===2 ? "Bulgarian Split Squat" : "KB Goblet Squat",
+          tag: ph===2 ? '<span class="prog-tag new">Rear foot elevated</span>' : '',
+          detail: ph===2 ? `<strong>8 reps each leg</strong> · <span class="kb">16 kg</span>` : `<strong>12 reps</strong> · <span class="kb">16 kg</span> — pause at bottom`,
+          what:"Lower body compound to close the session. Hits quads, glutes and core together.",
+          why:"The week ends with a full leg flush. The goblet or split squat both demand core stability, so you're also getting anti-flexion work.",
+          cues:"P1/P2 goblet: sit straight down, pause 1 sec, drive through floor. P3 Bulgarian: rear foot on chair, lower until rear knee nearly touches floor."
+        },
+        {
+          name: "Hollow Body Hold",
+          tag: ph===2 ? '<span class="prog-tag up">40 sec</span>' : ph===1 ? '<span class="prog-tag up">32 sec</span>' : '',
+          detail: ph===3 ? `<strong>MAX hold</strong> — note your time` : ph===2 ? `<strong>40 sec</strong> — lower back flat` : ph===1 ? `<strong>32 sec</strong> — lower back flat` : `<strong>22 sec</strong> — lower back flat, arms overhead`,
+          what:"Isometric core finisher. Ends every Sunday session with a full-body tension hold.",
+          why:"After 6 days of training the core has been supporting every movement. Finishing with a hollow hold is a great weekly marker — notice how it feels compared to Monday.",
+          cues:"Arms overhead, lower back pressed into the floor. Lift legs and shoulders. Legs higher = easier. If back arches, raise your legs."
+        },
+        {
+          name: "KB Swing",
+          tag: ph===2 ? '<span class="prog-tag up">20 reps</span>' : '',
+          detail: ph===2 ? `<strong>20 reps</strong> · <span class="kb">16 kg</span> — explosive hip drive` : `<strong>15 reps</strong> · <span class="kb">16 kg</span> — explosive hip drive`,
+          what:"The KB swing is a ballistic hip hinge — explosive power from the glutes and hamstrings, not a squat. The perfect full-body finisher exercise.",
+          why:"Ties together everything you've trained all week: hip hinge, glutes, core bracing, shoulder stability. High reps build work capacity without heavy joint loading.",
+          cues:"Hinge back, let the KB swing between your legs. Drive hips forward explosively — the KB floats up from hip power, not your arms. Brace hard at the top. Let it fall back and hinge again."
+        },
+      ],
+      stretches:[
+        {name:"Full Spine Child's Pose",dur:"60 sec",what:"Kneel, sit back to heels, reach arms forward on the floor. Hold and breathe deeply.",why:"After a full-body session this decompresses the entire spine and releases the lats, upper back and hips simultaneously.",feel:"A broad stretch across the whole back. Let your chest sink lower with each exhale. Arms reach as far as possible."},
+        {name:"Supine Spinal Twist",dur:"45 sec each side",what:"Lie on your back, pull one knee to your chest, then let it fall across your body while shoulders stay flat.",why:"Resets the spine after a week of training. The rotation releases accumulated tension in the mid and lower back.",feel:"Rotation through the mid and lower back. Keep both shoulders flat on the floor."},
+        {name:"Standing Hamstring Stretch",dur:"45 sec each side",what:"Place one heel on a low surface and hinge forward at the hip, keeping your back flat.",why:"The swings and RDLs end the week with hamstring load. This releases them and sets you up for a fresh Monday.",feel:"Pull down the back of the raised leg. Keep your back flat throughout."},
+        {name:"Deep Squat Hold",dur:"60 sec",what:"Hold the bottom of a squat for 60 seconds, feet flat, hips below parallel.",why:"A weekly ritual — this is also on Wednesday. By Sunday it should feel slightly easier than it did Monday. Progress you can feel.",feel:"Hips, ankles, and thoracic spine opening up. Use KB as counterweight if needed. Relax into it and breathe."},
+      ]
+    }
+  ];
+  return days[dayIdx];
+}
+
+function makeEx(blueprint, ph, w) {
+  return {
+    name: blueprint.name(ph),
+    tag: blueprint.tag(ph),
+    detail: blueprint.detail(ph, ph===3?2:ph>=1?4:3),
+    what: blueprint.what,
+    why: blueprint.why,
+    cues: blueprint.cues
+  };
+}
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+const LS_KEY = 'dailyStrength_v3';
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch(e) { return {}; }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify({
+      currentWeek, currentDay, checked, activeSection
+    }));
+  } catch(e) {}
+}
+
+const saved = loadState();
+let currentWeek = saved.currentWeek || 1;
+let currentDay  = saved.currentDay  || 0;
+let checked       = saved.checked       || {};
+let activeSection = saved.activeSection || {};
+let openExp = {}; // ephemeral — don't persist panel open state
+
+function getCheckKey(w,d,ci,ei) { return `${w}-${d}-${ci}-${ei}`; }
+function getSectionKey(w,d) { return `${w}-${d}`; }
+function getSection(w,d) { return activeSection[getSectionKey(w,d)] || 'workout'; }
+
+function isWeekDone(w) {
+  // week done if all 6 workout days have at least 1 checked item
+  for(let d=0;d<6;d++){
+    const day = getDay(d,w);
+    if(day.exercises.length===0) continue;
+    const hasAny = day.exercises.some((_,ei)=>checked[getCheckKey(w,d,0,ei)]);
+    if(!hasAny) return false;
+  }
+  return true;
+}
+
+// ─── RENDER WEEK GRID ────────────────────────────────────────────────────────
+function renderWeekGrid() {
+  const grid = document.getElementById('week-grid');
+  const phaseColors = ['#e8c547','#e05a2b','#a07dd5','#4caf7d'];
+  let html = '';
+  for(let w=1;w<=10;w++){
+    const ph = phases.findIndex(p=>p.weeks.includes(w));
+    const done = isWeekDone(w);
+    html += `<div class="week-btn ${w===currentWeek?'active':''} ${done?'completed':''}" onclick="selectWeek(${w})">
+      <div class="week-num">W${w}</div>
+    </div>`;
+  }
+  grid.innerHTML = html;
+
+  // Update phase badge
+  const p = getPhase(currentWeek);
+  const badge = document.getElementById('phase-badge');
+  badge.className = `phase-badge ${p.cls}`;
+  badge.textContent = p.name;
+
+  // Update progression banner
+  const banner = document.getElementById('prog-banner');
+  banner.className = `prog-banner ${p.bannerCls}`;
+  banner.innerHTML = p.desc;
+}
+
+// ─── SELECT WEEK ─────────────────────────────────────────────────────────────
+function selectWeek(w) {
+  currentWeek = w;
+  saveState();
+  renderWeekGrid();
+  renderDay(currentDay);
+}
+
+// ─── SWITCH DAY ──────────────────────────────────────────────────────────────
+function switchDay(d) {
+  currentDay = d;
+  saveState();
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',i===d));
+  renderDay(d);
+}
+
+function switchSection(w,d,sec) {
+  activeSection[getSectionKey(w,d)] = sec;
+  saveState();
+  renderDay(d);
+}
+
+function toggleExp(key) {
+  openExp[key] = !openExp[key];
+  renderDay(currentDay);
+}
+
+function toggleEx(w,d,ci,ei) {
+  const k = getCheckKey(w,d,ci,ei);
+  checked[k] = !checked[k];
+  saveState();
+  renderDay(d);
+  renderWeekGrid();
+}
+
+// ─── RENDER DAY ──────────────────────────────────────────────────────────────
+function renderDay(d) {
+  const w = currentWeek;
+  const day = getDay(d, w);
+  const content = document.getElementById('content');
+
+  // Update done dots on tabs
+  for(let dd=0;dd<7;dd++){
+    const tab = document.querySelector(`.tab[data-day="${dd}"]`);
+    if(!tab) continue;
+    const dayData = getDay(dd,w);
+    if(dayData.exercises.length===0){tab.classList.remove('done');continue;}
+    const total = dayData.exercises.length;
+    const doneCount = dayData.exercises.filter((_,ei)=>checked[getCheckKey(w,dd,0,ei)]).length;
+    tab.classList.toggle('done', doneCount===total && total>0);
+  }
+
+  if(day.exercises.length===0) {
+    content.innerHTML = `
+      <div class="day-header"><div class="day-name">${day.name}</div><div class="day-focus">${day.focus}</div></div>
+      <p class="note">${day.note}</p>`;
+    return;
+  }
+
+  const total = day.exercises.length;
+  const doneCount = day.exercises.filter((_,ei)=>checked[getCheckKey(w,d,0,ei)]).length;
+  const pct = Math.round((doneCount/total)*100);
+  const sec = getSection(w,d);
+
+  let html = `
+    <div class="day-header">
+      <div class="day-name">${day.name}</div>
+      <div class="day-focus">${day.focus}</div>
+    </div>
+    <p class="note">${day.note}</p>
+    <div class="section-tabs">
+      <div class="section-tab ${sec==='workout'?'active-workout':''}" onclick="switchSection(${w},${d},'workout')">⚡ Workout</div>
+      <div class="section-tab ${sec==='stretch'?'active-stretch':''}" onclick="switchSection(${w},${d},'stretch')">🧘 Cooldown</div>
+    </div>`;
+
+  if(sec==='workout') {
+    html += `
+      <div class="progress-bar-wrap">
+        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+        <div class="progress-pct">${pct}%</div>
+      </div>
+      <div class="complete-msg ${doneCount===total?'show':''}">✓ Session complete — great work.</div>
+      <div class="circuit-label">${day.circuitLabel}</div>
+      <div class="exercises">`;
+
+    day.exercises.forEach((exercise, ei) => {
+      const ck = getCheckKey(w,d,0,ei);
+      const isChecked = !!checked[ck];
+      const expKey = `ex-${w}-${d}-${ei}`;
+      const isOpen = !!openExp[expKey];
+      html += `
+        <div class="ex-wrap">
+          <div class="ex-card ${isChecked?'checked':''}">
+            <div class="ex-num">${ei+1}</div>
+            <div class="ex-info">
+              <div class="ex-name">${exercise.name}${exercise.tag}</div>
+              <div class="ex-detail">${exercise.detail}</div>
+            </div>
+            <div class="ex-actions">
+              <button class="info-btn ${isOpen?'open':''}" onclick="toggleExp('${expKey}')">?</button>
+              <div class="check-icon" onclick="toggleEx(${w},${d},0,${ei})">✓</div>
+            </div>
+          </div>
+          <div class="ex-explainer ${isOpen?'open':''}">
+            <div class="explainer-section"><div class="explainer-label">What it is</div><div class="explainer-text">${exercise.what}</div></div>
+            <div class="explainer-section"><div class="explainer-label why">Why it's here</div><div class="explainer-text">${exercise.why}</div></div>
+            <div class="explainer-section"><div class="explainer-label cues">Form cues</div><div class="explainer-text">${exercise.cues}</div></div>
+          </div>
+        </div>`;
+    });
+
+    html += `</div>
+      <div class="rest-tip">
+        <strong>Rest:</strong> 30 sec between exercises, 60 sec between rounds.<br>
+        <strong>Scaling:</strong> On CrossFit days, drop to 2 rounds or skip. Never compromise recovery.
+      </div>`;
+
+  } else {
+    // STRETCH PANEL
+    html += `<div class="circuit-label">Cooldown · ~5 min</div><div class="exercises">`;
+    (day.stretches||[]).forEach((st,si)=>{
+      const expKey = `st-${w}-${d}-${si}`;
+      const isOpen = !!openExp[expKey];
+      html += `
+        <div class="ex-wrap">
+          <div class="ex-card stretch-card ${isOpen?'expandable':'no-exp'}">
+            <div class="ex-num" style="color:var(--blue);opacity:0.6">${si+1}</div>
+            <div class="ex-info">
+              <div class="ex-name">${st.name}</div>
+              <div class="ex-detail stretch-dur"><strong>${st.dur}</strong></div>
+            </div>
+            <div class="ex-actions">
+              <button class="info-btn stretch-info ${isOpen?'open':''}" onclick="toggleExp('${expKey}')">?</button>
+            </div>
+          </div>
+          <div class="ex-explainer stretch-exp ${isOpen?'open':''}">
+            <div class="explainer-section"><div class="explainer-label">How to do it</div><div class="explainer-text">${st.what}</div></div>
+            <div class="explainer-section"><div class="explainer-label why">Why after this session</div><div class="explainer-text">${st.why}</div></div>
+            <div class="explainer-section"><div class="explainer-label feel">What you should feel</div><div class="explainer-text">${st.feel}</div></div>
+          </div>
+        </div>`;
+    });
+    html += `</div>
+      <div class="stretch-tip">
+        <strong>Timing:</strong> Do these immediately post-workout while muscles are warm.<br>
+        <strong>Approach:</strong> Hold each stretch without bouncing. Breathe out and relax into it.
+      </div>`;
+  }
+
+  content.innerHTML = html;
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',i===currentDay));
+renderWeekGrid();
+renderDay(currentDay);
+</script>
+</body>
+</html>
